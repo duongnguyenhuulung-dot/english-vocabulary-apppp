@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Vocabulary Master B1–C2</title>
+
+<style>
+body{
+font-family: Arial, sans-serif;
+margin:0;
+background:linear-gradient(135deg,#4e73df,#1cc88a);
+text-align:center;
+color:white;
+}
+
+header{
+padding:20px;
+font-size:24px;
+font-weight:bold;
+}
+
+.levels button{
+margin:5px;
+padding:10px 18px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:white;
+color:#4e73df;
+font-weight:bold;
+}
+
+.container{
+background:white;
+color:black;
+margin:20px auto;
+padding:20px;
+max-width:600px;
+border-radius:15px;
+box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+.flashcard{
+cursor:pointer;
+margin-bottom:15px;
+}
+
+.card{
+padding:30px;
+border-radius:10px;
+background:#4e73df;
+color:white;
+font-size:22px;
+}
+
+.meaning{
+margin-top:10px;
+font-size:18px;
+color:#333;
+}
+
+button.action{
+margin:8px;
+padding:8px 15px;
+border:none;
+border-radius:6px;
+background:#4e73df;
+color:white;
+cursor:pointer;
+}
+
+.quiz button{
+display:block;
+margin:5px auto;
+padding:8px;
+width:90%;
+border-radius:6px;
+border:none;
+cursor:pointer;
+background:#eee;
+}
+
+.correct{background:#1cc88a!important;color:white;}
+.wrong{background:#e74a3b!important;color:white;}
+
+.score{
+margin-top:10px;
+font-weight:bold;
+}
+
+.hidden{display:none;}
+
+</style>
+</head>
+<body>
+
+<header>📚 English Vocabulary Master B1–C2</header>
+
+<div class="levels">
+<button onclick="setLevel('B1')">B1</button>
+<button onclick="setLevel('B2')">B2</button>
+<button onclick="setLevel('C1')">C1</button>
+<button onclick="setLevel('C2')">C2</button>
+</div>
+
+<div class="container">
+
+<div class="flashcard" onclick="toggleMeaning()">
+<div class="card" id="wordDisplay"></div>
+<div class="meaning hidden" id="meaningDisplay"></div>
+</div>
+
+<button class="action" onclick="nextWord()">Từ tiếp theo</button>
+<button class="action" onclick="startExam()">Thi thử 20 câu</button>
+
+<hr>
+
+<h3 id="quizTitle">Quiz</h3>
+<div id="quizQuestion"></div>
+<div class="quiz" id="quizOptions"></div>
+
+<div class="score" id="scoreDisplay">Đúng: 0</div>
+
+</div>
+
+<script>
+
+// ===== TẠO 150 TỪ MỖI LEVEL =====
+function generateLevel(words){
+let arr=[];
+for(let i=1;i<=150;i++){
+let base=words[i%words.length];
+arr.push({
+word: base.word+i,
+meaning: base.meaning
+});
+}
+return arr;
+}
+
+const baseWords={
+B1:[
+{word:"achieve",meaning:"đạt được"},
+{word:"benefit",meaning:"lợi ích"},
+{word:"challenge",meaning:"thử thách"},
+{word:"environment",meaning:"môi trường"},
+{word:"improve",meaning:"cải thiện"}
+],
+B2:[
+{word:"abandon",meaning:"từ bỏ"},
+{word:"accurate",meaning:"chính xác"},
+{word:"consequence",meaning:"hậu quả"},
+{word:"significant",meaning:"quan trọng"},
+{word:"maintain",meaning:"duy trì"}
+],
+C1:[
+{word:"allocate",meaning:"phân bổ"},
+{word:"coherent",meaning:"mạch lạc"},
+{word:"diminish",meaning:"giảm dần"},
+{word:"notion",meaning:"khái niệm"},
+{word:"viable",meaning:"khả thi"}
+],
+C2:[
+{word:"ambiguous",meaning:"mơ hồ"},
+{word:"cumbersome",meaning:"cồng kềnh"},
+{word:"meticulous",meaning:"tỉ mỉ"},
+{word:"obsolete",meaning:"lỗi thời"},
+{word:"pragmatic",meaning:"thực dụng"}
+]
+};
+
+const vocab={
+B1:generateLevel(baseWords.B1),
+B2:generateLevel(baseWords.B2),
+C1:generateLevel(baseWords.C1),
+C2:generateLevel(baseWords.C2)
+};
+
+let currentLevel="B1";
+let index=0;
+let score=0;
+let examMode=false;
+let examCount=0;
+
+function setLevel(level){
+currentLevel=level;
+index=0;
+score=0;
+examMode=false;
+updateScore();
+showWord();
+}
+
+function showWord(){
+let word=vocab[currentLevel][index];
+document.getElementById("wordDisplay").innerText=word.word;
+document.getElementById("meaningDisplay").innerText=word.meaning;
+document.getElementById("meaningDisplay").classList.add("hidden");
+generateQuiz();
+}
+
+function toggleMeaning(){
+document.getElementById("meaningDisplay").classList.toggle("hidden");
+}
+
+function nextWord(){
+index++;
+if(index>=vocab[currentLevel].length) index=0;
+showWord();
+}
+
+function generateQuiz(){
+let correct=vocab[currentLevel][index];
+let options=[correct.meaning];
+
+while(options.length<4){
+let random=vocab[currentLevel][Math.floor(Math.random()*150)].meaning;
+if(!options.includes(random)){
+options.push(random);
+}
+}
+
+options.sort(()=>Math.random()-0.5);
+
+document.getElementById("quizQuestion").innerText=
+"Chọn nghĩa đúng của: "+correct.word;
+
+let html="";
+options.forEach(opt=>{
+html+=`<button onclick="checkAnswer(this,'${opt}','${correct.meaning}')">${opt}</button>`;
+});
+document.getElementById("quizOptions").innerHTML=html;
+}
+
+function checkAnswer(btn,selected,correct){
+let buttons=document.querySelectorAll("#quizOptions button");
+buttons.forEach(b=>b.disabled=true);
+
+if(selected===correct){
+btn.classList.add("correct");
+score++;
+}else{
+btn.classList.add("wrong");
+buttons.forEach(b=>{
+if(b.innerText===correct){
+b.classList.add("correct");
+}
+});
+}
+
+updateScore();
+
+if(examMode){
+examCount++;
+if(examCount>=20){
+alert("Kết thúc thi thử! Bạn đúng "+score+"/20");
+examMode=false;
+}else{
+setTimeout(()=>{
+index=Math.floor(Math.random()*150);
+showWord();
+},800);
+}
+}
+}
+
+function updateScore(){
+document.getElementById("scoreDisplay").innerText="Đúng: "+score;
+}
+
+function startExam(){
+score=0;
+examMode=true;
+examCount=0;
+updateScore();
+index=Math.floor(Math.random()*150);
+showWord();
+}
+
+setLevel("B1");
+
+</script>
+
+</body>
+</html>
